@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Portal - Exchange & Accessories</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+    header { background: #0f172a; color: #fff; padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .header-title { font-size: 18px; font-weight: bold; }
+    .back-btn { background: #2563eb; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; display: none; }
+
+    /* লাইভ নোটিশ ব্যানার */
+    .notice-box { background: #fef3c7; border-left: 5px solid #f59e0b; padding: 12px 14px; margin: 12px; border-radius: 8px; display: none; }
+    .notice-title { font-weight: bold; color: #b45309; margin-bottom: 4px; }
+
+    /* হোম স্ক্রিন: ২টি আলাদা ইন্টারফেস অপশন */
+    .home-menu { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .menu-card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); cursor: pointer; border: 2px solid transparent; transition: 0.2s; }
+    .menu-card:active { transform: scale(0.99); }
+    .menu-card.exchange-card { border-left: 6px solid #2563eb; }
+    .menu-card.acc-card { border-left: 6px solid #0d9488; }
+    .menu-badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 99px; margin-bottom: 8px; }
+    .exchange-card .menu-badge { background: #dbeafe; color: #1d4ed8; }
+    .acc-card .menu-badge { background: #ccfbf1; color: #0f766e; }
+    .menu-title { font-size: 19px; font-weight: bold; margin-bottom: 4px; }
+    .menu-desc { font-size: 13px; color: #475569; }
+
+    /* আলাদা আলাদা ইন্টারফেস কন্টেইনার */
+    .interface-view { display: none; padding: 12px 14px 28px; }
+    .section-box { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .section-title { font-size: 16px; font-weight: bold; margin: 0 0 10px; }
+    .search-input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; margin-bottom: 10px; }
+
+    /* এক্সচেঞ্জ ও এক্সেসরিজ কার্ড */
+    .stock-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+    .stock-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .stock-name { font-weight: bold; font-size: 15px; }
+    .stock-price { font-weight: bold; color: #16a34a; font-size: 15px; white-space: nowrap; }
+    .stock-meta { font-size: 12px; color: #475569; margin-top: 6px; line-height: 1.5; }
+    .stock-img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 6px; margin-top: 8px; }
+
+    /* রিপোর্ট সামারি গ্রিড */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { background: #f1f5f9; padding: 10px; border-radius: 8px; }
+    .stat-label { font-size: 12px; color: #64748b; }
+    .stat-val { font-size: 16px; font-weight: bold; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-title" id="appTitle">স্টক ম্যানেজমেন্ট অ্যাপ</div>
+  <button class="back-btn" id="backHomeBtn" onclick="openHome()">← হোম মেনু</button>
+</header>
+
+<!-- অ্যাডমিনের লাইভ নোটিশ -->
+<div class="notice-box" id="noticeBox">
+  <div class="notice-title" id="noticeTitle">নোটিশ</div>
+  <div id="noticeText"></div>
+</div>
+
+<!-- ১. হোম ইন্টারফেস: ২টি আলাদা অপশন (উপর-নিচে) -->
+<div class="home-menu" id="homeMenu">
+  <div class="menu-card exchange-card" onclick="openInterface('exchange')">
+    <span class="menu-badge">INTERFACE 01</span>
+    <div class="menu-title">মোবাইল এক্সচেঞ্জ</div>
+    <div class="menu-desc">IMEI ট্র্যাকিং, কেনা-বিক্রির হিসাব, কাস্টমার NID রেকর্ড, ছবি ও রিপোর্ট আলাদা সেকশনে দেখুন।</div>
+  </div>
+
+  <div class="menu-card acc-card" onclick="openInterface('accessories')">
+    <span class="menu-badge">INTERFACE 02</span>
+    <div class="menu-title">মোবাইল এক্সেসরিজ</div>
+    <div class="menu-desc">চার্জার, ডিসপ্লে, কাভার, হেডফোনসহ যাবতীয় এক্সেসরিজের স্টক ও হিসাব আলাদাভাবে দেখুন।</div>
+  </div>
+</div>
+
+<!-- ২. আলাদা এক্সচেঞ্জ ইন্টারফেস -->
+<div class="interface-view" id="exchangeView">
+  <div class="section-box">
+    <h3 class="section-title">মোবাইল এক্সচেঞ্জ রিপোর্ট ও হিসাব</h3>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">মোট এক্সচেঞ্জ স্টক</div>
+        <div class="stat-val" id="exCount">0 টি</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">মোট স্টক ভ্যালু</div>
+        <div class="stat-val" id="exTotalValue">৳ 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-box">
+    <h3 class="section-title">এক্সচেঞ্জ ডিভাইস ও IMEI / NID তালিকা</h3>
+    <input type="text" class="search-input" id="exSearch" placeholder="মডেল, IMEI বা NID দিয়ে খুঁজুন..." onkeyup="renderExchange()" />
+    <div id="exchangeList">লোড হচ্ছে...</div>
+  </div>
+</div>
+
+<!-- ৩. আলাদা এক্সেসরিজ ইন্টারফেস -->
+<div class="interface-view" id="accessoriesView">
+  <div class="section-box">
+    <h3 class="section-title">এক্সেসরিজ স্টক রিপোর্ট</h3>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">মোট আইটেম</div>
+        <div class="stat-val" id="accCount">0 টি</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">মোট স্টক ভ্যালু</div>
+        <div class="stat-val" id="accTotalValue">৳ 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-box">
+    <h3 class="section-title">মোবাইল এক্সেসরিজ তালিকা</h3>
+    <input type="text" class="search-input" id="accSearch" placeholder="এক্সেসরিজের নাম বা ক্যাটাগরি খুঁজুন..." onkeyup="renderAccessories()" />
+    <div id="accessoriesList">লোড হচ্ছে...</div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+    projectId: "YOUR_PROJECT",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "SENDER_ID",
+    appId: "APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  let exchangeData = {};
+  let accessoriesData = {};
+
+  // লোকাল ক্যাশ থেকে শুরুতে দেখানো (অফলাইন সাপোর্ট)
+  const cached = JSON.parse(localStorage.getItem('portal_cache') || '{}');
+  if (cached.exchange) exchangeData = cached.exchange;
+  if (cached.accessories) accessoriesData = cached.accessories;
+
+  // নেভিগেশন ফাংশন (হোম <-> আলাদা ইন্টারফেস)
+  window.openInterface = function(type) {
+    document.getElementById('homeMenu').style.display = 'none';
+    document.getElementById('backHomeBtn').style.display = 'inline-block';
+
+    if (type === 'exchange') {
+      document.getElementById('exchangeView').style.display = 'block';
+      document.getElementById('accessoriesView').style.display = 'none';
+      document.getElementById('appTitle').innerText = 'মোবাইল এক্সচেঞ্জ';
+      renderExchange();
+    } else {
+      document.getElementById('accessoriesView').style.display = 'block';
+      document.getElementById('exchangeView').style.display = 'none';
+      document.getElementById('appTitle').innerText = 'মোবাইল এক্সেসরিজ';
+      renderAccessories();
+    }
+  };
+
+  window.openHome = function() {
+    document.getElementById('homeMenu').style.display = 'flex';
+    document.getElementById('exchangeView').style.display = 'none';
+    document.getElementById('accessoriesView').style.display = 'none';
+    document.getElementById('backHomeBtn').style.display = 'none';
+    document.getElementById('appTitle').innerText = 'স্টক ম্যানেজমেন্ট অ্যাপ';
+  };
+
+  // লাইভ নোটিশ লিসেনার
+  onValue(ref(db, 'settings'), (snap) => {
+    const s = snap.val();
+    if (!s) return;
+    const noticeBox = document.getElementById('noticeBox');
+    if (s.noticeActive && s.noticeText) {
+      document.getElementById('noticeTitle').innerText = s.noticeTitle || 'নোটিশ';
+      document.getElementById('noticeText').innerText = s.noticeText;
+      noticeBox.style.display = 'block';
+    } else {
+      noticeBox.style.display = 'none';
+    }
+  });
+
+  // এক্সচেঞ্জ ডেটা লিসেনার
+  onValue(ref(db, 'stocks/exchange'), (snap) => {
+    exchangeData = snap.val() || {};
+    saveCache();
+    renderExchange();
+  });
+
+  // এক্সেসরিজ ডেটা লিসেনার
+  onValue(ref(db, 'stocks/accessories'), (snap) => {
+    accessoriesData = snap.val() || {};
+    saveCache();
+    renderAccessories();
+  });
+
+  function saveCache() {
+    localStorage.setItem('portal_cache', JSON.stringify({
+      exchange: exchangeData,
+      accessories: accessoriesData
+    }));
+  }
+
+  window.renderExchange = function() {
+    const q = (document.getElementById('exSearch')?.value || '').toLowerCase();
+    const listEl = document.getElementById('exchangeList');
+    const keys = Object.keys(exchangeData);
+
+    let totalQty = 0, totalVal = 0, html = '';
+    keys.forEach(id => {
+      const it = exchangeData[id];
+      const qty = Number(it.qty || 1);
+      const price = Number(it.price || 0);
+      totalQty += qty;
+      totalVal += price * qty;
+
+      const matchText = `${it.name || ''} ${it.imei || ''} ${it.nid || ''} ${it.customer || ''}`.toLowerCase();
+      if (matchText.includes(q)) {
+        html += `
+          <div class="stock-item">
+            <div class="stock-top">
+              <div class="stock-name">${it.name || 'অজানা মডেল'}</div>
+              <div class="stock-price">৳ ${price}</div>
+            </div>
+            <div class="stock-meta">
+              ${it.imei ? `<strong>IMEI:</strong> ${it.imei}<br/>` : ''}
+              ${it.nid ? `<strong>NID:</strong> ${it.nid}<br/>` : ''}
+              ${it.customer ? `<strong>কাস্টমার:</strong> ${it.customer}<br/>` : ''}
+              <strong>স্টক:</strong> ${qty} টি | ${it.details || ''}
+            </div>
+            ${it.photo ? `<img src="${it.photo}" class="stock-img" alt="Device Photo" />` : ''}
+          </div>`;
+      }
+    });
+
+    document.getElementById('exCount').innerText = `${totalQty} টি`;
+    document.getElementById('exTotalValue').innerText = `৳ ${totalVal}`;
+    listEl.innerHTML = html || '<p style="color:#64748b;">কোনো এক্সচেঞ্জ রেকর্ড পাওয়া যায়নি।</p>';
+  };
+
+  window.renderAccessories = function() {
+    const q = (document.getElementById('accSearch')?.value || '').toLowerCase();
+    const listEl = document.getElementById('accessoriesList');
+    const keys = Object.keys(accessoriesData);
+
+    let totalQty = 0, totalVal = 0, html = '';
+    keys.forEach(id => {
+      const it = accessoriesData[id];
+      const qty = Number(it.qty || 0);
+      const price = Number(it.price || 0);
+      totalQty += qty;
+      totalVal += price * qty;
+
+      const matchText = `${it.name || ''} ${it.category || ''} ${it.details || ''}`.toLowerCase();
+      if (matchText.includes(q)) {
+        html += `
+          <div class="stock-item">
+            <div class="stock-top">
+              <div class="stock-name">${it.name || 'প্রোডাক্ট'}</div>
+              <div class="stock-price">৳ ${price}</div>
+            </div>
+            <div class="stock-meta">
+              ${it.category ? `<strong>ক্যাটাগরি:</strong> ${it.category} | ` : ''}
+              <strong>স্টক:</strong> ${qty} টি<br/>
+              ${it.details || ''}
+            </div>
+            ${it.photo ? `<img src="${it.photo}" class="stock-img" alt="Accessory Photo" />` : ''}
+          </div>`;
+      }
+    });
+
+    document.getElementById('accCount').innerText = `${totalQty} টি`;
+    document.getElementById('accTotalValue').innerText = `৳ ${totalVal}`;
+    listEl.innerHTML = html || '<p style="color:#64748b;">কোনো এক্সেসরিজ স্টক পাওয়া যায়নি।</p>';
+  };
+</script>
+</body>
+</html>
